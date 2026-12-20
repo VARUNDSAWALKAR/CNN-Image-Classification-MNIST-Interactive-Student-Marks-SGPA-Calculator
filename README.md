@@ -66,13 +66,6 @@ git push -u origin main
 
 ---
 
-## Deploy to Vercel (Instant Live Web App)
-
-> **Note:** Streamlit requires persistent WebSockets and cannot run natively on Vercel's stateless serverless runtime. This repository includes a matching `index.html` + `vercel.json` web build (with the exact same SGPA calculator logic, validation rules, and verified MNIST CNN results) so Vercel deploys cleanly in seconds.
-
-1. Go to [vercel.com/new](https://vercel.com/new) and import your GitHub repository.
-2. Keep **Framework Preset** as `Other` and leave Build Command empty.
-3. Click **Deploy** — your live `.vercel.app` site will go live immediately.
 
 ---
 
