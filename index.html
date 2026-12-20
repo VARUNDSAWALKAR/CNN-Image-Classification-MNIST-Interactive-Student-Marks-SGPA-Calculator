@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CNN Image Classification (MNIST) &amp; Student Marks SGPA Calculator</title>
+  <style>
+    :root {
+      --primary: #1e3a5f;
+      --accent: #0d9488;
+      --surface: #f4f7fb;
+      --border: #d8e2ef;
+      --text: #1f2937;
+      --muted: #4b5563;
+      --danger-bg: #fef2f2;
+      --danger: #b91c1c;
+      --success-bg: #ecfdf5;
+      --success: #047857;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f8fafc;
+      color: var(--text);
+      line-height: 1.55;
+    }
+    header {
+      background: var(--primary);
+      color: #fff;
+      padding: 28px 20px;
+    }
+    .container { max-width: 1020px; margin: 0 auto; padding: 0 18px; }
+    header h1 { margin: 0 0 6px; font-size: 1.75rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.98rem; }
+    .tabs {
+      display: flex;
+      gap: 10px;
+      margin: 22px 0 16px;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 10px;
+    }
+    .tab-btn {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--primary);
+      padding: 9px 16px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+    .card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    h2 { margin-top: 0; color: var(--primary); font-size: 1.25rem; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin: 14px 0; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--primary);
+      border-radius: 6px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 0.82rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.25rem; font-weight: 800; color: var(--primary); margin-top: 3px; }
+    label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 4px; color: var(--muted); }
+    input, select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.95rem;
+    }
+    .subj-row {
+      display: grid;
+      grid-template-columns: 2.5fr 1fr 1fr 0.8fr auto;
+      gap: 8px;
+      align-items: end;
+      margin-bottom: 8px;
+    }
+    .btn {
+      padding: 9px 16px;
+      border-radius: 6px;
+      border: none;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-accent { background: var(--accent); color: #fff; }
+    .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+    .btn-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; padding: 8px 10px; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+    .alert { padding: 11px 14px; border-radius: 6px; margin: 12px 0; font-size: 0.93rem; }
+    .alert-err { background: var(--danger-bg); border-left: 4px solid var(--danger); color: var(--danger); }
+    .alert-ok { background: var(--success-bg); border-left: 4px solid var(--success); color: var(--success); }
+    table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 0.92rem; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { background: var(--primary); color: #fff; }
+    .num { text-align: right; }
+    .bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; }
+    .bar-label { width: 220px; font-size: 0.88rem; font-weight: 600; flex-shrink: 0; }
+    .bar-track { flex: 1; background: var(--surface); border-radius: 4px; height: 22px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 4px; color: #fff; font-size: 0.8rem; font-weight: 700; display: flex; align-items: center; justify-content: flex-end; padding-right: 8px; }
+    .fig-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+    figure { margin: 0; text-align: center; }
+    figure img { max-width: 100%; border: 1px solid var(--border); border-radius: 6px; }
+    figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; }
+    .hidden { display: none; }
+    footer { text-align: center; color: var(--muted); font-size: 0.85rem; padding: 20px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container">
+      <h1>CNN Image Classification (MNIST) &amp; Student Marks SGPA Calculator</h1>
+      <p>Unlox AIML Minor Project 7 — Varun D Sawalkar | Live Vercel Web Edition</p>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('part-b', this)">Part B: Student Marks &amp; SGPA Calculator</button>
+      <button class="tab-btn" onclick="showTab('part-a', this)">Part A: MNIST CNN Results (98.96% Acc)</button>
+    </div>
+
+    <!-- PART B -->
+    <section id="part-b">
+      <div class="card">
+        <h2>Student Profile &amp; Subject Inputs</h2>
+        <div class="grid-3">
+          <div>
+            <label for="studentName">Student Name</label>
+            <input id="studentName" type="text" value="Varun D Sawalkar" />
+          </div>
+          <div>
+            <label for="semester">Semester</label>
+            <select id="semester">
+              <option>Semester 1</option><option>Semester 2</option><option>Semester 3</option>
+              <option>Semester 4</option><option selected>Semester 5</option><option>Semester 6</option>
+              <option>Semester 7</option><option>Semester 8</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="subjectRows"></div>
+
+        <div class="actions">
+          <button class="btn btn-outline" onclick="addRow('', 75, 100, 3)">+ Add Subject</button>
+          <button class="btn btn-outline" onclick="loadSample()">Load Sample Semester</button>
+          <button class="btn btn-primary" onclick="calculate()">Calculate Results</button>
+        </div>
+        <div id="validationBox"></div>
+      </div>
+
+      <div id="resultSection" class="card hidden">
+        <h2>Performance Summary</h2>
+        <div id="successBanner" class="alert alert-ok"></div>
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <table>
+          <thead>
+            <tr>
+              <th>Subject</th><th class="num">Marks</th><th class="num">Max</th>
+              <th class="num">%</th><th class="num">Credits</th><th class="num">Grade</th><th class="num">Status</th>
+            </tr>
+          </thead>
+          <tbody id="gradeTableBody"></tbody>
+        </table>
+        <h3 style="color:var(--primary);margin-top:16px;">Subject Percentage Breakdown</h3>
+        <div id="chartBars"></div>
+        <div id="adviceBanner" class="alert" style="background:var(--surface);border-left:4px solid var(--accent);"></div>
+        <button class="btn btn-accent" onclick="downloadReport()">Download Summary (.txt)</button>
+      </div>
+    </section>
+
+    <!-- PART A -->
+    <section id="part-a" class="hidden">
+      <div class="card">
+        <h2>Part A — MNIST Handwritten Digit Classification (PyTorch CNN)</h2>
+        <p>
+          <strong>MNISTConvNet</strong> (2 Conv2d + BatchNorm + ReLU + MaxPool blocks, Dropout 0.25,
+          105,962 trainable parameters) trained for 6 epochs on 50,000 training images, validated on
+          10,000 images, and evaluated on 10,000 unseen test images.
+        </p>
+        <div class="kpi-grid">
+          <div class="kpi"><div class="kpi-label">Test Accuracy</div><div class="kpi-val">98.96%</div></div>
+          <div class="kpi"><div class="kpi-label">Test Loss</div><div class="kpi-val">0.0317</div></div>
+          <div class="kpi"><div class="kpi-label">Correct / Total</div><div class="kpi-val">9,896 / 10,000</div></div>
+          <div class="kpi"><div class="kpi-label">Validation Accuracy</div><div class="kpi-val">98.88%</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Verified Training &amp; Evaluation Figures</h2>
+        <div class="fig-grid">
+          <figure>
+            <img src="assets/fig1_mnist_samples.png" alt="MNIST Sample Images" />
+            <figcaption>Figure 1: Sample 28x28 grayscale MNIST digits (0-9).</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/fig2_model_summary.png" alt="PyTorch Model Summary" />
+            <figcaption>Figure 2: MNISTConvNet layer summary (105,962 params).</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/fig3_training_curves.png" alt="Training and Validation Curves" />
+            <figcaption>Figure 3: Training vs. validation accuracy and loss over 6 epochs.</figcaption>
+          </figure>
+          <figure>
+            <img src="assets/fig4_confusion_matrix.png" alt="Confusion Matrix" />
+            <figcaption>Figure 4: 10x10 test confusion matrix (98.96% accuracy).</figcaption>
+          </figure>
+        </div>
+        <figure style="margin-top:16px;">
+          <img src="assets/fig5_predictions.png" alt="Sample Correct and Incorrect Predictions" style="max-width:720px;" />
+          <figcaption>Figure 5: Real test predictions — top row correct, bottom row misclassified ambiguous strokes.</figcaption>
+        </figure>
+      </div>
+    </section>
+  </main>
+
+  <footer>Varun D Sawalkar — Unlox AIML Minor Project 7 | Python/Streamlit &amp; Vercel Deployment Bundle</footer>
+
+  <script>
+    let lastReportText = "";
+    const SAMPLE = [
+      ["Deep Learning & CNNs", 92, 100, 4],
+      ["Machine Learning", 86, 100, 4],
+      ["Data Structures & Algorithms", 78, 100, 4],
+      ["Database Management Systems", 81, 100, 3],
+      ["Software Engineering", 74, 100, 3]
+    ];
+
+    function showTab(id, btn) {
+      document.getElementById("part-b").classList.toggle("hidden", id !== "part-b");
+      document.getElementById("part-a").classList.toggle("hidden", id !== "part-a");
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    function addRow(name, marks, maxMarks, credits) {
+      const wrap = document.getElementById("subjectRows");
+      const div = document.createElement("div");
+      div.className = "subj-row";
+      div.innerHTML = `
+        <div><label>Subject Name</label><input class="s-name" type="text" value="${name}" placeholder="e.g. Machine Learning" /></div>
+        <div><label>Marks</label><input class="s-marks" type="number" step="0.5" value="${marks}" /></div>
+        <div><label>Max Marks</label><input class="s-max" type="number" step="5" value="${maxMarks}" /></div>
+        <div><label>Credits</label><input class="s-cred" type="number" step="1" value="${credits}" /></div>
+        <button class="btn btn-danger" title="Remove" onclick="this.parentElement.remove()">&times;</button>
+      `;
+      wrap.appendChild(div);
+    }
+
+    function loadSample() {
+      document.getElementById("subjectRows").innerHTML = "";
+      SAMPLE.forEach(s => addRow(...s));
+      document.getElementById("validationBox").innerHTML = "";
+    }
+
+    function pctToGrade(p) {
+      if (p >= 90) return ["O", 10];
+      if (p >= 80) return ["A+", 9];
+      if (p >= 70) return ["A", 8];
+      if (p >= 60) return ["B+", 7];
+      if (p >= 55) return ["B", 6];
+      if (p >= 50) return ["C", 5];
+      if (p >= 40) return ["P", 4];
+      return ["F", 0];
+    }
+
+    function calculate() {
+      const student = document.getElementById("studentName").value.trim();
+      const sem = document.getElementById("semester").value;
+      const rows = Array.from(document.querySelectorAll(".subj-row"));
+      const errors = [];
+      const seen = new Set();
+      const subjects = [];
+
+      if (!student) errors.push("Please enter the student's name before calculating.");
+      if (rows.length === 0) errors.push("At least one subject is required.");
+
+      rows.forEach((r, idx) => {
+        const name = r.querySelector(".s-name").value.trim();
+        const marks = parseFloat(r.querySelector(".s-marks").value);
+        const maxM = parseFloat(r.querySelector(".s-max").value);
+        const cred = parseInt(r.querySelector(".s-cred").value, 10);
+
+        if (!name) errors.push(`Row ${idx + 1}: Subject name cannot be empty.`);
+        else if (seen.has(name.toLowerCase())) errors.push(`Row ${idx + 1}: Duplicate subject '${name}'.`);
+        else seen.add(name.toLowerCase());
+
+        if (isNaN(maxM) || maxM <= 0) errors.push(`Row ${idx + 1}: Maximum marks must be greater than 0.`);
+        if (isNaN(marks) || marks < 0) errors.push(`Row ${idx + 1}: Marks obtained cannot be negative.`);
+        if (!isNaN(maxM) && maxM > 0 && marks > maxM) errors.push(`Row ${idx + 1} (${name || "Unnamed"}): Marks (${marks}) cannot exceed max marks (${maxM}).`);
+        if (isNaN(cred) || cred <= 0) errors.push(`Row ${idx + 1}: Credits must be at least 1.`);
+
+        subjects.push({ name, marks, maxM, cred });
+      });
+
+      const vBox = document.getElementById("validationBox");
+      if (errors.length) {
+        vBox.innerHTML = `<div class="alert alert-err"><strong>Please fix the following input issue(s):</strong><ul>${errors.map(e => `<li>${e}</li>`).join("")}</ul></div>`;
+        document.getElementById("resultSection").classList.add("hidden");
+        return;
+      }
+      vBox.innerHTML = "";
+
+      let totObt = 0, totMax = 0, totCred = 0, weightedPts = 0;
+      const failed = [];
+      const computed = subjects.map(s => {
+        const pct = (s.marks / s.maxM) * 100;
+        const [grade, gp] = pctToGrade(pct);
+        const status = gp > 0 ? "Pass" : "Fail";
+        if (gp === 0) failed.push(s.name);
+        totObt += s.marks; totMax += s.maxM; totCred += s.cred; weightedPts += gp * s.cred;
+        return { ...s, pct, grade, gp, status };
+      });
+
+      const overallPct = (totObt / totMax) * 100;
+      const sgpa = weightedPts / totCred;
+      const standing = failed.length ? "Needs Improvement (Backlog)" :
+        overallPct >= 75 ? "First Class with Distinction" :
+        overallPct >= 60 ? "First Class" :
+        overallPct >= 50 ? "Second Class" : "Pass";
+
+      const sorted = [...computed].sort((a, b) => b.pct - a.pct);
+      const strongest = sorted[0], weakest = sorted[sorted.length - 1];
+      const advice = failed.length
+        ? `Prioritize exam revision for failed subject(s): ${failed.join(", ")}.`
+        : weakest.pct < 65
+          ? `Focus extra practice on ${weakest.name} (${weakest.pct.toFixed(1)}%) to lift your SGPA.`
+          : `Strong, balanced performance across all subjects — maintain momentum in ${strongest.name} (${strongest.pct.toFixed(1)}%).`;
+
+      document.getElementById("successBanner").innerHTML = `Academic summary generated for <strong>${student}</strong> (${sem}).`;
+      document.getElementById("kpiGrid").innerHTML = `
+        <div class="kpi"><div class="kpi-label">Total Marks</div><div class="kpi-val">${totObt.toFixed(1)} / ${totMax.toFixed(1)}</div></div>
+        <div class="kpi"><div class="kpi-label">Overall Percentage</div><div class="kpi-val">${overallPct.toFixed(2)}%</div></div>
+        <div class="kpi"><div class="kpi-label">Weighted SGPA</div><div class="kpi-val">${sgpa.toFixed(2)} / 10.0</div></div>
+        <div class="kpi"><div class="kpi-label">Standing</div><div class="kpi-val" style="font-size:1.02rem;">${standing}</div></div>
+      `;
+
+      document.getElementById("gradeTableBody").innerHTML = computed.map(r => `
+        <tr>
+          <td>${r.name}</td><td class="num">${r.marks.toFixed(1)}</td><td class="num">${r.maxM.toFixed(1)}</td>
+          <td class="num">${r.pct.toFixed(2)}%</td><td class="num">${r.cred}</td>
+          <td class="num">${r.grade} (${r.gp})</td><td class="num">${r.status}</td>
+        </tr>
+      `).join("");
+
+      document.getElementById("chartBars").innerHTML = computed.map(r => {
+        const bg = r.pct >= 75 ? "#0d9488" : (r.pct >= 50 ? "#1e3a5f" : "#b91c1c");
+        return `<div class="bar-row"><div class="bar-label">${r.name}</div><div class="bar-track"><div class="bar-fill" style="width:${Math.min(r.pct, 100)}%;background:${bg};">${r.pct.toFixed(1)}%</div></div></div>`;
+      }).join("");
+
+      document.getElementById("adviceBanner").innerHTML =
+        `<strong>Strongest:</strong> ${strongest.name} (${strongest.pct.toFixed(1)}%) &nbsp;|&nbsp; <strong>Weakest:</strong> ${weakest.name} (${weakest.pct.toFixed(1)}%)<br/><strong>Recommendation:</strong> ${advice}`;
+
+      lastReportText = [
+        `Student Marks & SGPA Report — ${student} (${sem})`,
+        "-".repeat(58),
+        `Total Marks: ${totObt.toFixed(1)} / ${totMax.toFixed(1)}`,
+        `Overall Percentage: ${overallPct.toFixed(2)}%`,
+        `Weighted SGPA: ${sgpa.toFixed(2)} / 10.00`,
+        `Standing: ${standing}`,
+        "-".repeat(58),
+        ...computed.map(r => `${r.name}: ${r.marks}/${r.maxM} (${r.pct.toFixed(1)}%) | Credits: ${r.cred} | Grade: ${r.grade} (${r.status})`),
+        "-".repeat(58),
+        `Recommendation: ${advice}`
+      ].join("\n");
+
+      document.getElementById("resultSection").classList.remove("hidden");
+    }
+
+    function downloadReport() {
+      const blob = new Blob([lastReportText], { type: "text/plain" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "Student_SGPA_Summary.txt";
+      a.click();
+    }
+
+    loadSample();
+  </script>
+</body>
+</html>
